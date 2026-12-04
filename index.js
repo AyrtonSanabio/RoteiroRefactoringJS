@@ -67,7 +67,23 @@ function gerarFaturaStr(fatura, pecas) {
   return faturaStr;
 }
 
+function gerarFaturaHTML(fatura, pecas) {
+  const efeitosHTML = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
+  const textoHTML = valor => String(valor).replace(/[&<>]/g, caractere => efeitosHTML[caractere]);
+  let html = `<html>\n<p> Fatura ${textoHTML(fatura.cliente)} </p>\n<ul>\n`;
+  for (const apre of fatura.apresentacoes) {
+    const titulo = textoHTML(getPeca(pecas, apre).nome);
+    const valor = formatarMoeda(calcularTotalApresentacao(pecas, apre));
+    html += `<li>  ${titulo}: ${valor} (${textoHTML(apre.audiencia)} assentos) </li>\n`;
+  }
+  html += "</ul>\n";
+  html += `<p> Valor total: ${formatarMoeda(calcularTotalFatura(pecas, fatura.apresentacoes))} </p>\n`;
+  html += `<p> Créditos acumulados: ${calcularTotalCreditos(pecas, fatura.apresentacoes)} </p>\n`;
+  return html + "</html>";
+}
+
 const faturas = JSON.parse(readFileSync('./faturas.json'));
 const pecas = JSON.parse(readFileSync('./pecas.json'));
 const faturaStr = gerarFaturaStr(faturas, pecas);
 console.log(faturaStr);
+console.log(gerarFaturaHTML(faturas, pecas));
